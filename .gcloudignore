@@ -1,0 +1,22 @@
+# Cloud Run source upload allowlist. This is intentionally STRICTER than .gitignore.
+# The build uses only the production Dockerfile, API requirements, and app package.
+# Never upload .venv, local datasets, checkpoints, notebooks, experiment scripts,
+# credentials, Git history, or generated archives to a cloud builder.
+*
+!Dockerfile
+!requirements-api.txt
+!app/
+!app/**
+
+# Defense in depth against accidentally dropping private files into app/.
+app/**/__pycache__/
+app/**/*.pyc
+app/**/*.pyo
+app/**/*.pt
+app/**/*.pth
+app/**/*.safetensors
+app/**/*.bin
+app/**/*.onnx
+app/**/.env
+app/**/.env.*
+app/**/credentials.json
