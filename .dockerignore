@@ -1,0 +1,17 @@
+# Allowlist the production application and runtime requirements only.
+# In particular, the project's .venv, datasets, checkpoints, CSVs, results,
+# notebook files, Git history and any local secrets never enter build context.
+*
+!requirements-api.txt
+!app/
+!app/**
+
+# Exclude accidental artifacts placed inside app/ as well.
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pt
+**/*.pth
+**/*.safetensors
+**/.env
+**/.env.*

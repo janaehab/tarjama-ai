@@ -1,0 +1,19 @@
+name: tarjama-ai
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tarjama-ai:local
+    ports:
+      # Local-only binding: do not expose an unauthenticated demo to the internet.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Persist the HF model download across container restarts/recreations.
+      - hf_cache:/home/appuser/.cache/huggingface
+    init: true
+    restart: unless-stopped
+
+volumes:
+  hf_cache:

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+.env.*
+!/.env.example
+# No raw OPUS corpora, large weights, or Colab checkpoints in source control.
+data/
+artifacts/
+results/
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors

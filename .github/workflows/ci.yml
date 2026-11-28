@@ -1,0 +1,101 @@
+name: Tarjama AI CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Tests and builds only: no publishing, deployment, or secret access required.
+permissions:
+  contents: read
+
+concurrency:
+  group: tarjama-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Offline API and UI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-api.txt
+            requirements-api-dev.txt
+
+      - name: Install CPU-only PyTorch and API development dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.3,<3'
+          python -m pip install -r requirements-api-dev.txt
+          python -m pip check
+
+      - name: Validate Python syntax
+        run: python -m compileall -q app tests
+
+      - name: Run all 11 offline tests
+        run: python -m pytest -q tests/test_api.py tests/test_service.py tests/test_frontend.py
+
+  docker:
+    name: Docker build and web checks (no model download)
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the production image
+        run: docker build --file Dockerfile --tag tarjama-ai:ci .
+
+      - name: Start the container
+        run: docker run --detach --name tarjama-ai-ci --publish 127.0.0.1:8000:8000 tarjama-ai:ci
+
+      - name: Check container health and frontend assets
+        run: |
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health > /tmp/tarjama-ci-health.json; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo 'The API did not start within the health-check window.'
+            docker logs tarjama-ai-ci
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          import urllib.request
+
+          with open('/tmp/tarjama-ci-health.json', encoding='utf-8') as stream:
+              health = json.load(stream)
+          assert health['status'] == 'ok', health
+          assert health['model_loaded'] is False, 'CI must not download model weights'
+
+          for path in ('/app', '/app/assets/app.js', '/app/assets/styles.css'):
+              with urllib.request.urlopen('http://127.0.0.1:8000' + path, timeout=10) as response:
+                  assert response.status == 200, (path, response.status)
+          print('PASS: container health, homepage, and frontend assets')
+          PY
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs tarjama-ai-ci || true
+
+      - name: Stop the container
+        if: always()
+        run: docker rm --force tarjama-ai-ci || true

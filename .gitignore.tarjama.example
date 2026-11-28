@@ -1,0 +1,41 @@
+# Copy these rules into your existing .gitignore, or rename this file to .gitignore
+# only if your project does not already have one.
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Private credentials and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Model/data artifacts (keep source scripts, not corpora or weights)
+data/
+artifacts/
+results/
+checkpoints/
+outputs/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.onnx
+*.onnx.data
+
+# Local run artifacts
+*.log
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Local bundles not needed in source control
+*.zip
