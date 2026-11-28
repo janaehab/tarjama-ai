@@ -39,10 +39,11 @@ The browser interface accepts English text and displays right-to-left Arabic out
 
 **Demo considerations:** Cloud Run can scale to zero, so the first translation after inactivity may take substantially longer while a new instance starts and MarianMT initializes or downloads. The application is a public, unauthenticated demonstration; **do not submit confidential or sensitive text**. Availability depends on the Google Cloud service and its billing configuration.
 
-<!-- Screenshot to add after capturing a clean, non-personal example in the live UI:
-     Save it as docs/images/tarjama-ai-demo.png, commit that file, and replace
-     this comment with: ![Tarjama AI translation website](docs/images/tarjama-ai-demo.png)
--->
+### Interface preview
+
+![Tarjama AI English-to-Arabic translation website, showing the empty input and output panels](docs/images/tarjama-ai-demo.png)
+
+*Tarjama AI's web interface before a translation is submitted. [Try the live demo](https://tarjama-ai-825995053883.europe-west1.run.app/app) to see Arabic output.*
 
 ## Results
 
